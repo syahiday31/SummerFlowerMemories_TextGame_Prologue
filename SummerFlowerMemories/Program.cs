@@ -26,8 +26,12 @@ class Program
             switch (choice)
             {
                 case 1:
-                    Console.WriteLine("Game Dimulai!");
-                    Console.ReadKey(true);
+                    Console.Clear();
+
+                    ShowNarration("Musim panas adalah musim yang banyak ditunggu oleh banyak anak-anak.");
+                    ShowNarration("Kenapa kamu bilang?");
+                    ShowNarration("Tentu saja karena liburan musim panas.");
+
                     break;
 
                 case 2:
@@ -53,5 +57,13 @@ class Program
         Console.WriteLine();
         Console.WriteLine("1. Start");
         Console.WriteLine("2. Quit");
+    }
+
+    static void ShowNarration(string text)
+    {
+        Console.WriteLine(text);
+        Console.WriteLine();
+        Console.WriteLine("Press ENTER to continue...");
+        Console.ReadLine();
     }
 }
