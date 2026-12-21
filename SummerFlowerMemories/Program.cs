@@ -1,37 +1,57 @@
 ﻿using System;
 
-class program
+class Program
 {
     static void Main()
     {
-        Console.WriteLine("+--------------------------------------------------+");
-        Console.WriteLine("|                                                  |");
-        Console.WriteLine("|      SUMMER, FLOWER AND TWO CHILDREN MEMORIES    |");
-        Console.WriteLine("|                                                  |");
-        Console.WriteLine("+--------------------------------------------------+");
+        bool isRunning = true;
 
-        Console.WriteLine();
-        Console.WriteLine("MAIN MENU");
+        while (isRunning)
+        {
+            Console.Clear();
+            ShowMainMenu();
+
+            Console.Write("Pilih: ");
+            string input = Console.ReadLine() ?? "";
+
+            bool validNumber = int.TryParse(input, out int choice);
+
+            if (!validNumber)
+            {
+                Console.WriteLine("Masukkan angka yang valid!");
+                Console.ReadKey(true);
+                continue;
+            }
+
+            switch (choice)
+            {
+                case 1:
+                    Console.WriteLine("Game Dimulai!");
+                    Console.ReadKey(true);
+                    break;
+
+                case 2:
+                    isRunning = false;
+                    break;
+
+                default:
+                    Console.WriteLine("Piliha tidak tersedia.");
+                    Console.ReadKey(true);
+                    break;
+            }
+        }
+
+        Console.Clear();
+        Console.WriteLine("Terima kasih sudah bermain!");
+    }
+
+    static void ShowMainMenu()
+    {
+        Console.WriteLine("+--------------------------------------------------+");
+        Console.WriteLine("|      SUMMER, FLOWER AND TWO CHILDREN MEMORIES    |");
+        Console.WriteLine("+--------------------------------------------------+");
         Console.WriteLine();
         Console.WriteLine("1. Start");
         Console.WriteLine("2. Quit");
-        Console.WriteLine();
-
-        Console.Write("Pilih: ");
-
-        string choice = Console.ReadLine() ?? "";
-
-        if (choice == "1")
-        {
-            Console.WriteLine("Game dimulai!");
-        }
-        else if (choice == "2")
-        {
-            Console.WriteLine("Terima kasih sudah bermain.");
-        }
-        else
-        {
-            Console.WriteLine("Pilihan tidak valid.");
-        }
     }
 }
