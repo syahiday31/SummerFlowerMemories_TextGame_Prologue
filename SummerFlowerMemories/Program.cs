@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 class Program
 {
@@ -27,6 +28,7 @@ class Program
             {
                 case 1:
                     PlayPrologue();
+                    StartGameplay();
                     break;
 
                 case 2:
@@ -57,13 +59,27 @@ class Program
     static void ShowNarration(string text)
     {
         Console.WriteLine(text);
-        Console.WriteLine();
-        Console.WriteLine("Press ENTER to continue...");
-        Console.ReadLine();
+
+        int promptTop = Console.CursorTop;
+
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.Write("        * Press ENTER to continue *");
+        Console.ResetColor();
+
+        while (Console.ReadKey(true).Key != ConsoleKey.Enter)
+        {
+        }
+
+        // Hapus prompt setelah ENTER ditekan
+        Console.SetCursorPosition(0, promptTop);
+        Console.Write(new string(' ', Console.WindowWidth - 1));
+
+        Console.SetCursorPosition(0, promptTop);
     }
 
     static void ShowScene(string sceneTitle, string[] lines)
     {
+        // Bersihkan layar ketika memasuki scene baru
         Console.Clear();
 
         Console.WriteLine("+--------------------------------------------------+");
@@ -79,6 +95,8 @@ class Program
 
     static void PlayPrologue()
     {
+        Console.Clear();
+
         string[] opening =
         {
         "Musim panas.",
@@ -149,9 +167,249 @@ class Program
     };
 
         ShowScene("SCENE 05 - LEARNING THE ART", instruction);
+    }
 
+    static void StartGameplay()
+    {
+        StartSculptPuzzle();
+        ShowPrologueEnding();
+    }
+
+
+    static void ShowSculptMenu(int currentPart, List<string> selectedShapes)
+    {
         Console.Clear();
 
+        Console.WriteLine("+--------------------------------------------------+");
+        Console.WriteLine("|                  WATER SCULPTURE                 |");
+        Console.WriteLine("+--------------------------------------------------+");
+        Console.WriteLine();
+
+        Console.WriteLine("FORM THE WATER BIRD");
+        Console.WriteLine();
+
+        ShowSculptureSlots(selectedShapes);
+
+        Console.WriteLine("Part " + currentPart + " of 3");
+        Console.WriteLine();
+
+        Console.WriteLine("Choose a shape:");
+        Console.WriteLine("1. ○ Lingkaran");
+        Console.WriteLine("2. △ Segitiga");
+        Console.WriteLine("3. □ Kotak");
+
+        Console.WriteLine();
+        Console.Write("Input: ");
+    }
+
+    static string GetShapeSymbol(string shape)
+    {
+        switch (shape)
+        {
+            case "Lingkaran":
+                return "○";
+
+            case "Segitiga":
+                return "△";
+
+            case "Kotak":
+                return "□";
+
+            default:
+                return "-";
+        }
+    }
+
+    static void ShowSculptureSlots(List<string> selectedShapes)
+    {
+        Console.WriteLine("YOUR SCULPTURE");
+        Console.WriteLine();
+
+        for (int i = 0; i < 3; i++)
+        {
+            string symbol = "-";
+
+            if (i < selectedShapes.Count)
+            {
+                symbol = GetShapeSymbol(selectedShapes[i]);
+            }
+
+            Console.Write("[ Part " + (i + 1) + ": " + symbol + " ] ");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine();
+
+        Console.WriteLine("Progress: " + selectedShapes.Count + " / 3");
+
+        if (selectedShapes.Count > 0)
+        {
+            string latestShape = selectedShapes[selectedShapes.Count - 1];
+
+            Console.WriteLine(
+                "Pilihan terakhir: " +
+                GetShapeSymbol(latestShape) + " " + latestShape
+            );
+        }
+
+        Console.WriteLine();
+    }
+    static int ReadShapeChoice()
+    {
+        while (true)
+        {
+            string input = Console.ReadLine() ?? "";
+
+            if (int.TryParse(input, out int choice))
+            {
+                if (choice >= 1 && choice <= 3)
+                {
+                    return choice;
+                }
+            }
+
+            Console.WriteLine("Input tidak valid. Pilih angka 1 sampai 3.");
+            Console.Write("Input: ");
+        }
+    }
+
+    static List<string> SelectThreeShapes()
+    {
+        List<string> selectedShapes = new List<string>();
+
+        for (int currentPart = 1; currentPart <= 3; currentPart++)
+        {
+            ShowSculptMenu(currentPart, selectedShapes);
+
+            int choice = ReadShapeChoice();
+
+            string selectedShape = "";
+
+            switch (choice)
+            {
+                case 1:
+                    selectedShape = "Lingkaran";
+                    break;
+
+                case 2:
+                    selectedShape = "Segitiga";
+                    break;
+
+                case 3:
+                    selectedShape = "Kotak";
+                    break;
+            }
+
+            selectedShapes.Add(selectedShape);
+        }
+
+        return selectedShapes;
+    }
+
+    static bool IsCorrectSculpture(List<string> selectedShapes)
+    {
+        int circleCount = 0;
+        int triangleCount = 0;
+
+        foreach (string shape in selectedShapes)
+        {
+            if (shape == "Lingkaran")
+            {
+                circleCount++;
+            }
+            else if (shape == "Segitiga")
+            {
+                triangleCount++;
+            }
+        }
+
+        return selectedShapes.Count == 3
+            && circleCount == 1
+            && triangleCount == 2;
+    }
+
+    static void ShowWrongAnswer()
+    {
+        Console.Clear();
+
+        Console.WriteLine("+--------------------------------------------------+");
+        Console.WriteLine("|                  WATER SCULPTURE                 |");
+        Console.WriteLine("+--------------------------------------------------+");
+        Console.WriteLine();
+
+        Console.WriteLine("PEMUDA");
+        Console.WriteLine();
+
+        Console.WriteLine(
+            "\"Hmm sepertinya agak keliru... tak apa cobalah lagi, " +
+            "dan ingat 3 bagian yaitu 1 bulat dan 2 segitiga.\""
+        );
+
+        Console.WriteLine();
+        Console.WriteLine("Press ENTER to try again...");
+        Console.ReadLine();
+    }
+
+    static void StartSculptPuzzle()
+    {
+        bool puzzleCompleted = false;
+
+        while (!puzzleCompleted)
+        {
+            List<string> selectedShapes = SelectThreeShapes();
+
+            Console.Clear();
+
+            Console.WriteLine("+--------------------------------------------------+");
+            Console.WriteLine("|                  WATER SCULPTURE                 |");
+            Console.WriteLine("+--------------------------------------------------+");
+            Console.WriteLine();
+
+            ShowSculptureSlots(selectedShapes);
+
+            if (IsCorrectSculpture(selectedShapes))
+            {
+                puzzleCompleted = true;
+
+                Console.WriteLine("The sculpture is taking shape!");
+                Console.WriteLine();
+                Console.WriteLine("Press ENTER to continue...");
+                Console.ReadLine();
+            }
+            else
+            {
+                ShowWrongAnswer();
+            }
+        }
+
+        PlaySuccessScene();
+    }
+
+    static void PlaySuccessScene()
+    {
+        string[] successScene =
+        {
+        "*Air mulai membentuk seekor burung di atas telapak tangan salah satu anak.*",
+        "*Anak tersebut ternganga melihat burung yang bertengger di tangannya.*",
+        "*Anak lainnya juga ingin mencoba.*",
+        "*Setelah berhasil, mereka berdua melompat-lompat kegirangan.*",
+        "Anak-anak: \"Hebat! Hebat! Apa ini? Hebat sekali!\"",
+        "*Burung tersebut terbang dan berubah menjadi embun, sama seperti sebelumnya.*",
+        "*Kedua anak melihat sang pemuda.*",
+        "Anak-anak: \"Kak, yang tadi itu apa?!\"",
+        "Pemuda: \"Hmm, kalau dari tempat asalku sendiri ini adalah seni daerah untuk mengukir air, tapi untuk kalian mungkin akan lebih mudah untuk menyebutnya sihir.\"",
+        "*Dia tersenyum lembut saat mengatakan itu.*",
+        "*Kami berdua ternganga atas apa yang pemuda itu katakan.*",
+        "\"Sihir...\"",
+        "*Mata kami mulai berbinar.*"
+    };
+
+        Console.Clear();
+        ShowScene("SCENE 06 - THE FIRST CREATION", successScene);
+    }
+
+    static void ShowPrologueEnding()
+    {
         ShowNarration(
             "Ini adalah kisah tentang musim panas, sang bunga, dan dua memori anak kecil yang tidak akan pernah kami lupakan."
         );
@@ -164,6 +422,10 @@ class Program
         Console.WriteLine("|                                                  |");
         Console.WriteLine("+--------------------------------------------------+");
 
-        ShowNarration("END OF PROLOG");
+        Console.WriteLine();
+        Console.WriteLine("END OF PROLOG");
+        Console.WriteLine();
+        Console.WriteLine("Press ENTER to return to Main Menu...");
+        Console.ReadLine();
     }
 }
